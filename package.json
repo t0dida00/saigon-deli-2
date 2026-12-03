@@ -1,0 +1,10 @@
+{
+  "name": "saigon-deli-2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs && npx --yes http-server dist -p 8080 -c-1",
+    "deploy": "node build.mjs && npx --yes wrangler@4 deploy"
+  }
+}
