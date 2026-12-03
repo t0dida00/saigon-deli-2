@@ -11,6 +11,19 @@
   const onScroll = () => nav.classList.toggle("is-scrolled", window.scrollY > 8);
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
+
+  // Offer banner: its height pushes the page down; closing it is remembered per offer id
+  const promo = document.querySelector("[data-promo]");
+  if (promo) {
+    const root = document.documentElement;
+    const setH = () => root.style.setProperty("--promo-h", `${promo.scrollHeight}px`);
+    setH();
+    window.addEventListener("resize", setH);
+    promo.querySelector(".promo__x").addEventListener("click", () => {
+      root.classList.add("promo-off");
+      try { localStorage.setItem("promo-off", promo.dataset.promo); } catch (e) {}
+    });
+  }
   const toggle = document.querySelector(".nav__toggle");
   const links = document.getElementById("nav-links");
   const setMenu = (open) => {

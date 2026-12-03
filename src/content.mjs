@@ -71,7 +71,7 @@ export const home = {
     tourOver: "Ruokalistaltamme", tourH: "Pöydässä tänään",
     quote: { q: "Yrtit, lime ja chili tulevat aina sivussa. Jokainen kulho maustetaan omaan makuun.", by: "Saigon Deli" },
     storyOver: "Combo · viikkolounas", storyH: "Arkilounaat 54,99&nbsp;€, tuomme ne kotiisi",
-    story: ["Yksi lounas päivässä maanantaista perjantaihin. Valitse jokaiselle päivälle yksi annos tilatessasi. Riisiannokset ovat myynnissä vain combossa.", "Tilaa viimeistään perjantaina klo 20.00. Nouto 11.00–14.30, kotiinkuljetus 11.30–12.30. Kuljetus keskustassa maksuton, enintään 4 km 3,99 € ja enintään 6 km 4,99 € kerralta."],
+    story: ["Yksi lounas päivässä maanantaista perjantaihin. Valitse jokaiselle päivälle yksi annos tilatessasi. Riisiannokset ovat myynnissä vain combossa.", [["Tilaa", "viimeistään perjantaina klo 20.00"], ["Nouto", "11.00–14.30"], ["Kotiinkuljetus", "11.30–12.30"], ["Kuljetus", "keskustassa maksuton, enintään 4 km 3,99&nbsp;€, enintään 6 km 4,99&nbsp;€ kerralta"]]],
     signatureH: "Tämän viikon ruokalista",
     signature: [["Ma", [["Bún Thịt Nướng", "Grillattua porsasta ja riisinuudeleita", "bunthitnuong"], ["Bún Bò Nam Bộ", "Etelävietnamilainen naudanliha-nuudelisalaatti", "bunbonambo"]]], ["Ti", [["Cơm Gà Xào Sả", "Sitruunaruohokanaa ja riisiä", ""], ["Cơm Gà Nướng Muối Ớt", "Suola-chili-grillikanaa ja riisiä", ""]]], ["Ke", [["Gỏi Cuốn", "Kesärullat, 4 kpl", "goicuon"]]], ["To", [["Mì Xào Tôm", "Paistetut munanuudelit katkaravuilla", "mixaotom"], ["Mì Xào Bò", "Paistetut munanuudelit naudanlihalla", "mixaobo"]]], ["Pe", [["Cơm Đậu Hũ Rau Củ Xào", "Tofua ja wokattuja vihanneksia riisillä", ""], ["Phở Xào Đậu Hũ", "Paistetut riisinuudelit tofulla", "phoxaodauhu"]]]],
     signatureOr: "tai", signatureToday: "Tänään", signatureNote: "Valitse yksi annos päivää kohden.",
@@ -95,7 +95,7 @@ export const home = {
     tourOver: "From our menu", tourH: "On the table today",
     quote: { q: "Herbs, lime and chili always come on the side. Every bowl is seasoned to your taste.", by: "Saigon Deli" },
     storyOver: "Combo · weekly lunch", storyH: "54,99&nbsp;€ for weekday lunches, delivered",
-    story: ["One lunch a day, Monday to Friday. Pick one dish for each day when you order. The rice dishes are sold only in the combo.", "Order by Friday 20:00. Pick up 11:00–14:30, home delivery 11:30–12:30. Delivery is free in the city centre, 3,99 € up to 4 km and 4,99 € up to 6 km each time."],
+    story: ["One lunch a day, Monday to Friday. Pick one dish for each day when you order. The rice dishes are sold only in the combo.", [["Order by", "Friday 20:00"], ["Pick up", "11:00–14:30"], ["Home delivery", "11:30–12:30"], ["Delivery", "free in the city centre, 3,99&nbsp;€ up to 4 km, 4,99&nbsp;€ up to 6 km each time"]]],
     signatureH: "Menu this week",
     signature: [["Mon", [["Bún Thịt Nướng", "Grilled pork with rice vermicelli", "bunthitnuong"], ["Bún Bò Nam Bộ", "Southern-style beef noodle salad", "bunbonambo"]]], ["Tue", [["Cơm Gà Xào Sả", "Lemongrass chicken with rice", ""], ["Cơm Gà Nướng Muối Ớt", "Salt and chili grilled chicken with rice", ""]]], ["Wed", [["Gỏi Cuốn", "Summer rolls, 4 pcs", "goicuon"]]], ["Thu", [["Mì Xào Tôm", "Fried egg noodles with shrimp", "mixaotom"], ["Mì Xào Bò", "Fried egg noodles with beef", "mixaobo"]]], ["Fri", [["Cơm Đậu Hũ Rau Củ Xào", "Tofu and stir-fried vegetables with rice", ""], ["Phở Xào Đậu Hũ", "Stir-fried rice noodles with tofu", "phoxaodauhu"]]]],
     signatureOr: "or", signatureToday: "Today", signatureNote: "Pick one dish per day.",
@@ -295,4 +295,13 @@ export const gallery = {
   items: ["House special phở", "Shrimp & pork summer rolls", "Vermicelli bowl, grilled pork", "Crispy spring rolls", "Fried rice noodles, mixed", "Vermicelli bowl, lemongrass beef", "Chicken phở", "Fried egg noodles, shrimp", "Vegan phở", "Phở Set"],
   fi: { title: "Galleria | Saigon Deli, Oulu", desc: "Kuvia ruoista, Saigon Deli, Hallituskatu 31, Oulu.", h1: "Galleria", tagline: "Annoksia ruokalistaltamme. Napauta kuvaa nähdäksesi sen isompana.", close: "Sulje", prev: "Edellinen", next: "Seuraava", toMenu: "Koko ruokalista" },
   en: { title: "Gallery | Saigon Deli, Oulu", desc: "Photos of the food at Saigon Deli, Hallituskatu 31, Oulu.", h1: "Gallery", tagline: "Dishes from our menu. Tap a photo to see it larger.", close: "Close", prev: "Previous", next: "Next", toMenu: "See the full menu" },
+};
+
+// Offer banner at the top of every page (except Offers). Set to null when no offer is running.
+// id: change it for a new offer so the banner shows again to people who closed the old one.
+// until: last day as "YYYY-MM-DD" (Helsinki), or "" for no end date.
+export const promo = {
+  id: "opening-2026", until: "",
+  fi: { text: "Avajaistarjous pe–su: kaikki pääruoat 9,90&nbsp;€", link: "Kaikki tarjoukset", close: "Sulje tarjousbanneri" },
+  en: { text: "Opening offer, Fri–Sun: all mains 9,90&nbsp;€", link: "All offers", close: "Close the offer banner" },
 };

@@ -2,7 +2,7 @@
 // Run: npm run build   (preview: npm run preview, then open http://localhost:8080)
 import { mkdirSync, rmSync, writeFileSync, cpSync, readdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { site, ui, home, tour, menu, blog, reviews, videos, events, photos, pagePhotos, offers, gift, gallery } from "./src/content.mjs";
+import { site, ui, home, tour, menu, blog, reviews, videos, events, photos, pagePhotos, offers, gift, gallery, promo } from "./src/content.mjs";
 import { recipes, coop } from "./src/recipes.mjs";
 import { policies } from "./src/policies.mjs";
 
@@ -32,6 +32,8 @@ const art = (colors, label, cls = "", pic = null) => pic && pic.name
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
 const MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 30h52c0 14-11.6 24-26 24S6 44 6 30z" fill="currentColor"/><path d="M22 10c-3 5 3 8 0 13M32 8c-3 5 3 8 0 13M42 10c-3 5 3 8 0 13" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>';
 const ICON = {
+  tag: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+  x: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
   phone: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
   nav: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>',
   pin: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>',
@@ -57,6 +59,8 @@ function layout({ lang, path, title, desc, body, current, bodyClass = "" }) {
   const L = (p) => link(file, lang, p);
   // the home page has its own contact section, so its footer skips the contact block
   const isHome = path === "index.html";
+  const pr = promo && path !== "offers.html" ? promo[lang] : null;
+  if (pr) bodyClass += " has-promo";
   const navLinks = NAV.map(([p, k]) => `<a href="${L(p)}"${current === p ? ' aria-current="page"' : ""}>${t.nav[k]}</a>`).join("\n          ");
   return `<!doctype html>
 <html lang="${lang}">
@@ -72,11 +76,19 @@ function layout({ lang, path, title, desc, body, current, bodyClass = "" }) {
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
 ${bodyClass.includes("theme-noir") ? '  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />\n' : ""}  <link rel="stylesheet" href="${asset(file, "styles.css")}" />
   <link rel="icon" href="${asset(file, "favicon.svg")}" type="image/svg+xml" />
-</head>
+${pr ? `  <script>try{var u="${promo.until}";if(localStorage.getItem("promo-off")==="${promo.id}"||(u&&Date.now()>Date.parse(u+"T23:59:59+02:00")))document.documentElement.classList.add("promo-off")}catch(e){}</script>
+` : ""}</head>
 <body class="${bodyClass}" data-hours='${JSON.stringify(site.hours)}' data-t='${esc(JSON.stringify({ bk: { closed: t.bk.closed, none: t.bk.none, people: t.bk.people, person: t.bk.person, h: t.bk.h, name: t.bk.name, email: t.bk.email, phone: t.bk.phone, note: t.bk.note, date: t.bk.date, party: t.bk.party }, openNow: t.openNow, closedNow: t.closedNow, until: t.until, opens: t.opens, opensToday: t.opensToday, days: t.daysShort, openMenu: t.openMenu, closeMenu: t.closeMenu }))}'>
   <a class="skip" href="#main">${t.skip}</a>
   <header class="nav">
-    <div class="container nav__inner">
+${pr ? `    <div class="promo" data-promo="${promo.id}">
+      <div class="promo__in">
+        <p class="promo__text">${ICON.tag}<span>${pr.text}</span></p>
+        <a class="promo__link" href="${L("offers.html")}">${pr.link}&nbsp;→</a>
+        <button class="promo__x" type="button" aria-label="${pr.close}">${ICON.x}</button>
+      </div>
+    </div>
+` : ""}    <div class="container nav__inner">
       <a href="${L("index.html")}" class="brand">${MARK}<span>${site.name}</span></a>
       <nav id="nav-links" class="nav__links" aria-label="${t.nav.home}">
           ${navLinks}
@@ -241,7 +253,7 @@ function pageHome(lang) {
           <p class="overline">${c.storyOver}</p>
           <h2>${c.storyH}</h2>
         </header>
-        <div class="cb__text">${c.story.map((p) => `<p>${p}</p>`).join("")}</div>
+        <div class="cb__text">${c.story.map((p) => Array.isArray(p) ? `<ul class="cb__facts">${p.map(([k, v]) => `<li><span>${k}</span>${v}</li>`).join("")}</ul>` : `<p>${p}</p>`).join("")}</div>
         <div class="wk">
           <div class="wk__head"><h3>${c.signatureH}</h3><span>${c.signatureNote}</span></div>
           <ol class="wk__list">${c.signature.map(([day, dishes], i) => `
