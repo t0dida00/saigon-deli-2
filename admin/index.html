@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Quản trị nội dung | Saigon Deli</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Outfit:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body class="admin">
+  <header class="a-top">
+    <div class="a-top__in">
+      <a class="a-brand" href="/admin/"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 30h52c0 14-11.6 24-26 24S6 44 6 30z" fill="currentColor"/><path d="M22 10c-3 5 3 8 0 13M32 8c-3 5 3 8 0 13M42 10c-3 5 3 8 0 13" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>Saigon Deli</a>
+      <span class="a-top__label">Quản trị nội dung</span>
+    </div>
+  </header>
+
+  <main class="a-main">
+    <div class="a-head">
+      <div class="a-head__title">
+        <h1>Website</h1>
+        <span class="a-badge"><span class="a-dot" aria-hidden="true"></span>Live</span>
+      </div>
+      <div class="a-head__actions">
+        <a class="a-btn a-btn--outline" href="/" target="_blank" rel="noopener" data-view>Xem website ↗</a>
+        <button type="button" class="a-btn a-btn--primary" data-publish disabled>Publish</button>
+      </div>
+    </div>
+    <p class="a-status" role="status" data-status>Đang tải nội dung…</p>
+
+    <nav class="a-tabs" role="tablist" aria-label="Phần nội dung" data-tabs></nav>
+    <h2 class="a-page-title" data-title></h2>
+    <div role="tabpanel" data-panel></div>
+  </main>
+
+  <div class="a-savebar" role="region" aria-label="Thay đổi chưa publish" data-savebar hidden>
+    <div class="a-savebar__in">
+      <p class="a-savebar__text" data-savebar-text></p>
+      <div class="a-savebar__actions">
+        <button type="button" class="a-btn" data-cancel>Huỷ</button>
+        <button type="button" class="a-btn a-btn--primary" data-publish>Publish</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="a-dialog" data-picker aria-labelledby="picker-h">
+    <div class="a-dialog__head">
+      <h2 id="picker-h">Chọn ảnh</h2>
+      <button type="button" class="a-icon-btn" data-picker-close aria-label="Đóng">×</button>
+    </div>
+    <div class="a-dialog__tools">
+      <label class="a-btn a-btn--tint a-upload">Tải ảnh lên<input type="file" accept="image/jpeg,image/png,image/webp" data-upload hidden /></label>
+      <button type="button" class="a-btn a-btn--outline" data-picker-none>Không dùng ảnh</button>
+      <span class="a-hint" data-upload-status>Ảnh được thu nhỏ còn tối đa 1600px trước khi tải lên.</span>
+    </div>
+    <div class="a-grid" data-picker-grid></div>
+  </dialog>
+
+  <script src="/admin/admin.js" type="module"></script>
+</body>
+</html>

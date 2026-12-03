@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "preview": "node build.mjs && npx --yes http-server dist -p 8080 -c-1",
+    "dev": "node build.mjs && npx --yes wrangler@4 dev",
     "deploy": "node build.mjs && npx --yes wrangler@4 deploy"
   }
 }
