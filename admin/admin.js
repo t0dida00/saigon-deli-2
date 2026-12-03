@@ -42,162 +42,162 @@ const fill = (tpl, ctx, lang) => tpl.replace(/\{(\w+)\}/g, (_, k) => (k === "lan
 const isBi = (path) => path.includes("{lang}");
 
 /* ---------- schema ---------- */
-const DAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6"];
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const txt = (label, path, o = {}) => ({ t: "text", label, path, ...o });
 const area = (label, path, o = {}) => ({ t: "area", label, path, ...o });
 const photo = (label, path, o = {}) => ({ t: "photo", label, path, ...o });
 const plain = (v) => String(v || "").replace(/&nbsp;/g, " ");
 
 const TABS = [
-  { id: "info", label: "Thông tin quán", sections: [
-    { h: "Liên hệ", fields: [
-      txt("Tên quán", "site.name"),
-      txt("Địa chỉ", "site.address"),
-      txt("Địa chỉ cho Google Maps", "site.mapsQuery", { hint: "Dùng cho bản đồ và nút Map, ví dụ: Hallituskatu 31, Oulu" }),
-      txt("Điện thoại", "site.phone", { hint: "Ví dụ: +358 40 123 4567" }),
-      txt("Email", "site.email", { hint: "Nhận yêu cầu đặt bàn" }),
+  { id: "info", label: "Restaurant info", sections: [
+    { h: "Contact", fields: [
+      txt("Restaurant name", "site.name"),
+      txt("Address", "site.address"),
+      txt("Address for Google Maps", "site.mapsQuery", { hint: "Used for the map and the Map button, e.g. Hallituskatu 31, Oulu" }),
+      txt("Phone", "site.phone", { hint: "E.g. +358 40 123 4567" }),
+      txt("Email", "site.email", { hint: "Receives booking requests" }),
     ] },
-    { h: "Giờ mở cửa", fields: [
+    { h: "Opening hours", fields: [
       { t: "hours", path: "site.hours" },
-      txt("Dòng giờ mở cửa ở chân trang", "ui.{lang}.footerOpen", { hint: "Nhớ sửa dòng này khi đổi giờ ở trên." }),
+      txt("Opening hours line in the footer", "ui.{lang}.footerOpen", { hint: "Remember to update this line when you change the hours above." }),
     ] },
-    { h: "Mạng xã hội", fields: [
-      txt("Instagram", "site.social.instagram", { hint: "Link đầy đủ https://… hoặc # nếu chưa có" }),
+    { h: "Social media", fields: [
+      txt("Instagram", "site.social.instagram", { hint: "Full link https://… or # if there is none yet" }),
       txt("Facebook", "site.social.facebook"),
       txt("TikTok", "site.social.tiktok"),
     ] },
   ] },
 
-  { id: "banner", label: "Banner ưu đãi", sections: [
-    { h: "Banner đầu trang", fields: [
-      { t: "bool", label: "Hiện banner trên website", path: "promo.enabled" },
-      txt("Nội dung", "promo.{lang}.text"),
-      txt("Chữ của link (dẫn tới trang Ưu đãi)", "promo.{lang}.link"),
-      { t: "date", label: "Hiện đến hết ngày", path: "promo.until", hint: "Để trống nếu không có ngày kết thúc. Sau ngày này banner tự ẩn." },
-      { t: "note", text: "Khách đã bấm × sẽ không thấy banner nữa, cho tới khi bạn đổi nội dung." },
+  { id: "banner", label: "Offer banner", sections: [
+    { h: "Top-of-page banner", fields: [
+      { t: "bool", label: "Show the banner on the website", path: "promo.enabled" },
+      txt("Text", "promo.{lang}.text"),
+      txt("Link text (goes to the Offers page)", "promo.{lang}.link"),
+      { t: "date", label: "Show until (last day)", path: "promo.until", hint: "Leave empty for no end date. After this day the banner hides itself." },
+      { t: "note", text: "Guests who closed the banner (×) won't see it again until you change its text." },
     ] },
   ] },
 
-  { id: "home", label: "Trang chủ", sections: [
-    { h: "Đầu trang", fields: [
-      txt("Dòng nhỏ trên tiêu đề", "home.{lang}.overline"),
-      txt("Tiêu đề, dòng 1", "home.{lang}.h1Lines.0"),
-      txt("Tiêu đề, dòng 2", "home.{lang}.h1Lines.1"),
-      area("Câu giới thiệu", "home.{lang}.sub"),
-      { t: "row", fields: [photo("Ảnh trái", "home.heroPhotos.0"), photo("Ảnh giữa", "home.heroPhotos.1"), photo("Ảnh phải", "home.heroPhotos.2")] },
+  { id: "home", label: "Home page", sections: [
+    { h: "Top of page", fields: [
+      txt("Small line above the title", "home.{lang}.overline"),
+      txt("Title, line 1", "home.{lang}.h1Lines.0"),
+      txt("Title, line 2", "home.{lang}.h1Lines.1"),
+      area("Intro text", "home.{lang}.sub"),
+      { t: "row", fields: [photo("Left photo", "home.heroPhotos.0"), photo("Centre photo", "home.heroPhotos.1"), photo("Right photo", "home.heroPhotos.2")] },
     ] },
-    { h: "Ba khối giới thiệu", fields: [
-      { t: "list", path: "home.{lang}.intro", fixed: true, title: (c) => plain(getP(`home.en.intro.${c.i}.h`)) || `Khối ${c.i + 1}`, fields: [
-        txt("Tiêu đề", "home.{lang}.intro.{i}.h"),
-        area("Đoạn 1", "home.{lang}.intro.{i}.p.0"),
-        area("Đoạn 2", "home.{lang}.intro.{i}.p.1"),
-        photo("Ảnh", "home.introPhotos.{i}"),
-        txt("Mô tả ảnh (khi không có ảnh)", "home.{lang}.intro.{i}.ph"),
+    { h: "Three intro blocks", fields: [
+      { t: "list", path: "home.{lang}.intro", fixed: true, title: (c) => plain(getP(`home.en.intro.${c.i}.h`)) || `Block ${c.i + 1}`, fields: [
+        txt("Title", "home.{lang}.intro.{i}.h"),
+        area("Paragraph 1", "home.{lang}.intro.{i}.p.0"),
+        area("Paragraph 2", "home.{lang}.intro.{i}.p.1"),
+        photo("Photo", "home.introPhotos.{i}"),
+        txt("Photo description (shown without a photo)", "home.{lang}.intro.{i}.ph"),
       ] },
     ] },
-    { h: "Món nổi bật", note: "Trang chủ hiện 6 món đầu tiên. Dùng ↑ ↓ để đổi thứ tự.", fields: [
-      { t: "list", path: "tour", add: "Thêm món", title: (c) => plain(getP(`tour.${c.i}.en`)) || "Món mới",
+    { h: "Featured dishes", note: "The home page shows the first 6 dishes. Use ↑ ↓ to change the order.", fields: [
+      { t: "list", path: "tour", add: "Add dish", title: (c) => plain(getP(`tour.${c.i}.en`)) || "New dish",
         blank: () => ({ en: "", enLine: "", fi: "", fiLine: "", photo: "", colors: ["#e9b24f", "#8a3b22"] }), fields: [
-        { t: "row", fields: [txt("Tên (FI)", "tour.{i}.fi"), txt("Tên (EN)", "tour.{i}.en")] },
-        { t: "row", fields: [txt("Mô tả (FI)", "tour.{i}.fiLine"), txt("Mô tả (EN)", "tour.{i}.enLine")] },
-        photo("Ảnh", "tour.{i}.photo"),
+        { t: "row", fields: [txt("Name (FI)", "tour.{i}.fi"), txt("Name (EN)", "tour.{i}.en")] },
+        { t: "row", fields: [txt("Description (FI)", "tour.{i}.fiLine"), txt("Description (EN)", "tour.{i}.enLine")] },
+        photo("Photo", "tour.{i}.photo"),
       ] },
     ] },
-    { h: "Câu trích dẫn", fields: [area("Câu", "home.{lang}.quote.q"), txt("Người nói", "home.{lang}.quote.by")] },
-    { h: "Phần liên hệ cuối trang", fields: [txt("Tiêu đề", "home.{lang}.visitH"), area("Đoạn văn", "home.{lang}.visitP")] },
-    { h: "Google (SEO)", fields: [txt("Tiêu đề trang", "home.{lang}.title"), area("Mô tả", "home.{lang}.desc")] },
+    { h: "Quote", fields: [area("Quote", "home.{lang}.quote.q"), txt("Said by", "home.{lang}.quote.by")] },
+    { h: "Contact section at the bottom", fields: [txt("Title", "home.{lang}.visitH"), area("Paragraph", "home.{lang}.visitP")] },
+    { h: "Google (SEO)", fields: [txt("Page title", "home.{lang}.title"), area("Description", "home.{lang}.desc")] },
   ] },
 
-  { id: "combo", label: "Combo tuần", sections: [
+  { id: "combo", label: "Weekly combo", sections: [
     { h: "Combo", fields: [
-      txt("Dòng nhỏ", "home.{lang}.storyOver"),
-      txt("Tiêu đề", "home.{lang}.storyH"),
-      area("Đoạn giới thiệu", "home.{lang}.story.0"),
-      { t: "list", label: "Thông tin đặt hàng (gạch đầu dòng)", path: "home.{lang}.story.1", add: "Thêm dòng", compact: true,
-        title: (c) => plain(getP(`home.en.story.1.${c.i}.0`)) || "Dòng mới", blank: () => ["", ""], fields: [
-        txt("Nhãn", "home.{lang}.story.1.{i}.0"), txt("Nội dung", "home.{lang}.story.1.{i}.1"),
+      txt("Small line", "home.{lang}.storyOver"),
+      txt("Title", "home.{lang}.storyH"),
+      area("Intro paragraph", "home.{lang}.story.0"),
+      { t: "list", label: "Ordering details (bullet points)", path: "home.{lang}.story.1", add: "Add line", compact: true,
+        title: (c) => plain(getP(`home.en.story.1.${c.i}.0`)) || "New line", blank: () => ["", ""], fields: [
+        txt("Label", "home.{lang}.story.1.{i}.0"), txt("Text", "home.{lang}.story.1.{i}.1"),
       ] },
     ] },
-    { h: "Thực đơn tuần", fields: [
-      txt("Tiêu đề", "home.{lang}.signatureH"),
-      txt("Ghi chú", "home.{lang}.signatureNote"),
-      { t: "list", path: "weekly", fixed: true, title: (c) => `${DAYS[c.i]}: ${getP(`weekly.${c.i}`).map((d) => d.vi).filter(Boolean).join(" / ") || "chưa có món"}`, fields: [
-        { t: "list", path: "weekly.{i}", add: "Thêm lựa chọn", title: (c) => getP(`weekly.${c.i}.${c.j}.vi`) || "Món mới", idx: "j",
+    { h: "This week's menu", fields: [
+      txt("Title", "home.{lang}.signatureH"),
+      txt("Note", "home.{lang}.signatureNote"),
+      { t: "list", path: "weekly", fixed: true, title: (c) => `${DAYS[c.i]}: ${getP(`weekly.${c.i}`).map((d) => d.vi).filter(Boolean).join(" / ") || "no dishes yet"}`, fields: [
+        { t: "list", path: "weekly.{i}", add: "Add option", title: (c) => getP(`weekly.${c.i}.${c.j}.vi`) || "New dish", idx: "j",
           blank: () => ({ vi: "", fi: "", en: "", photo: "" }), fields: [
-          txt("Tên món (tiếng Việt)", "weekly.{i}.{j}.vi"),
-          { t: "row", fields: [txt("Mô tả (FI)", "weekly.{i}.{j}.fi"), txt("Mô tả (EN)", "weekly.{i}.{j}.en")] },
-          photo("Ảnh", "weekly.{i}.{j}.photo", { hint: "Không có ảnh thì hiện biểu tượng bát phở." }),
+          txt("Dish name (Vietnamese)", "weekly.{i}.{j}.vi"),
+          { t: "row", fields: [txt("Description (FI)", "weekly.{i}.{j}.fi"), txt("Description (EN)", "weekly.{i}.{j}.en")] },
+          photo("Photo", "weekly.{i}.{j}.photo", { hint: "Without a photo, a phở bowl icon is shown." }),
         ] },
       ] },
     ] },
   ] },
 
   { id: "menu", label: "Menu", sections: [
-    { h: "Đầu trang Menu", fields: [txt("Tiêu đề", "menu.{lang}.h1"), area("Câu giới thiệu", "menu.{lang}.tagline"), area("Ghi chú cuối menu", "menu.{lang}.note")] },
-    { h: "Các nhóm món", note: "Mỗi nhóm là một mục trên thanh danh mục. Bấm vào một nhóm để sửa các món trong đó.", fields: [
-      { t: "list", path: "menu.sections", add: "Thêm nhóm", title: (c) => `${getP(`menu.sections.${c.i}.en`) || "Nhóm mới"} · ${getP(`menu.sections.${c.i}.items`).length} món`,
+    { h: "Menu page header", fields: [txt("Title", "menu.{lang}.h1"), area("Intro text", "menu.{lang}.tagline"), area("Note at the end of the menu", "menu.{lang}.note")] },
+    { h: "Menu sections", note: "Each section is a tab in the menu's category bar. Open a section to edit its dishes.", fields: [
+      { t: "list", path: "menu.sections", add: "Add section", title: (c) => `${getP(`menu.sections.${c.i}.en`) || "New section"} · ${getP(`menu.sections.${c.i}.items`).length} dishes`,
         blank: () => ({ id: "", fi: "", en: "", lead: { fi: "", en: "" }, items: [] }), fields: [
-        { t: "row", fields: [txt("Tên nhóm (FI)", "menu.sections.{i}.fi"), txt("Tên nhóm (EN)", "menu.sections.{i}.en")] },
-        { t: "row", fields: [txt("Dòng dưới tên nhóm (FI)", "menu.sections.{i}.lead.fi"), txt("Dòng dưới tên nhóm (EN)", "menu.sections.{i}.lead.en")] },
-        { t: "list", label: "Món", path: "menu.sections.{i}.items", add: "Thêm món", idx: "j",
-          title: (c) => { const it = getP(`menu.sections.${c.i}.items.${c.j}`); return `${it.vi || it.en || "Món mới"}${it.price ? ` · ${it.price.replace(".", ",")} €` : ""}${it.best ? " · ★ Best seller" : ""}`; },
+        { t: "row", fields: [txt("Section name (FI)", "menu.sections.{i}.fi"), txt("Section name (EN)", "menu.sections.{i}.en")] },
+        { t: "row", fields: [txt("Line under the section name (FI)", "menu.sections.{i}.lead.fi"), txt("Line under the section name (EN)", "menu.sections.{i}.lead.en")] },
+        { t: "list", label: "Dishes", path: "menu.sections.{i}.items", add: "Add dish", idx: "j",
+          title: (c) => { const it = getP(`menu.sections.${c.i}.items.${c.j}`); return `${it.vi || it.en || "New dish"}${it.price ? ` · ${it.price.replace(".", ",")} €` : ""}${it.best ? " · ★ Best seller" : ""}`; },
           blank: () => ({ en: "", fi: "", vi: "", descEn: "", descFi: "", price: "13.90", sizeEn: "", sizeFi: "", tags: [], photo: "", best: false }), fields: [
-          txt("Tên tiếng Việt", "menu.sections.{i}.items.{j}.vi"),
-          { t: "row", fields: [txt("Tên (FI)", "menu.sections.{i}.items.{j}.fi"), txt("Tên (EN)", "menu.sections.{i}.items.{j}.en")] },
-          { t: "row", fields: [area("Mô tả (FI)", "menu.sections.{i}.items.{j}.descFi"), area("Mô tả (EN)", "menu.sections.{i}.items.{j}.descEn")] },
+          txt("Vietnamese name", "menu.sections.{i}.items.{j}.vi"),
+          { t: "row", fields: [txt("Name (FI)", "menu.sections.{i}.items.{j}.fi"), txt("Name (EN)", "menu.sections.{i}.items.{j}.en")] },
+          { t: "row", fields: [area("Description (FI)", "menu.sections.{i}.items.{j}.descFi"), area("Description (EN)", "menu.sections.{i}.items.{j}.descEn")] },
           { t: "row", fields: [
-            txt("Giá (€)", "menu.sections.{i}.items.{j}.price", { hint: "Dấu chấm: 13.90" }),
-            txt("Số lượng (FI)", "menu.sections.{i}.items.{j}.sizeFi", { hint: "Ví dụ: 3 kpl" }),
-            txt("Số lượng (EN)", "menu.sections.{i}.items.{j}.sizeEn", { hint: "Ví dụ: 3 pcs" }),
+            txt("Price (€)", "menu.sections.{i}.items.{j}.price", { hint: "Use a dot: 13.90" }),
+            txt("Portion (FI)", "menu.sections.{i}.items.{j}.sizeFi", { hint: "E.g. 3 kpl" }),
+            txt("Portion (EN)", "menu.sections.{i}.items.{j}.sizeEn", { hint: "E.g. 3 pcs" }),
           ] },
           { t: "row", fields: [
             { t: "bool", label: "Best seller", path: "menu.sections.{i}.items.{j}.best" },
-            { t: "tag", label: "Chay (VE)", path: "menu.sections.{i}.items.{j}.tags", value: "VE" },
-            { t: "tag", label: "Món đặc biệt của quán (★)", path: "menu.sections.{i}.items.{j}.tags", value: "★" },
+            { t: "tag", label: "Vegan (VE)", path: "menu.sections.{i}.items.{j}.tags", value: "VE" },
+            { t: "tag", label: "House special (★)", path: "menu.sections.{i}.items.{j}.tags", value: "★" },
           ] },
-          photo("Ảnh", "menu.sections.{i}.items.{j}.photo", { hint: "Món có ảnh sẽ hiện trong Gallery." }),
+          photo("Photo", "menu.sections.{i}.items.{j}.photo", { hint: "Dishes with a photo also appear in the Gallery." }),
         ] },
       ] },
     ] },
   ] },
 
-  { id: "offers", label: "Ưu đãi", sections: [
-    { h: "Đầu trang Ưu đãi", fields: [txt("Tiêu đề", "offers.{lang}.h1"), area("Ghi chú", "offers.{lang}.tagline")] },
-    { h: "Ưu đãi tuần này", fields: [
-      txt("Thời gian", "offers.{lang}.opening.when"), txt("Tiêu đề", "offers.{lang}.opening.h"), txt("Giá nổi bật", "offers.{lang}.opening.price"),
-      { t: "list", label: "Các dòng giá", path: "offers.{lang}.opening.items", add: "Thêm dòng", compact: true, blank: () => ["", "", ""],
-        title: (c) => plain(getP(`offers.en.opening.items.${c.i}.0`)) || "Dòng mới", fields: [
-        txt("Món", "offers.{lang}.opening.items.{i}.0"), txt("Giá cũ", "offers.{lang}.opening.items.{i}.1"), txt("Giá mới", "offers.{lang}.opening.items.{i}.2"),
+  { id: "offers", label: "Offers", sections: [
+    { h: "Offers page header", fields: [txt("Title", "offers.{lang}.h1"), area("Note", "offers.{lang}.tagline")] },
+    { h: "This week's offer", fields: [
+      txt("When", "offers.{lang}.opening.when"), txt("Title", "offers.{lang}.opening.h"), txt("Headline price", "offers.{lang}.opening.price"),
+      { t: "list", label: "Price lines", path: "offers.{lang}.opening.items", add: "Add line", compact: true, blank: () => ["", "", ""],
+        title: (c) => plain(getP(`offers.en.opening.items.${c.i}.0`)) || "New line", fields: [
+        txt("Dishes", "offers.{lang}.opening.items.{i}.0"), txt("Old price", "offers.{lang}.opening.items.{i}.1"), txt("New price", "offers.{lang}.opening.items.{i}.2"),
       ] },
     ] },
-    { h: "Ưu đãi tuần sau", fields: [
-      txt("Thời gian", "offers.{lang}.week2.when"), txt("Tiêu đề", "offers.{lang}.week2.h"),
-      { t: "list", label: "Các dòng giá", path: "offers.{lang}.week2.items", add: "Thêm dòng", compact: true, blank: () => ["", "", ""],
-        title: (c) => plain(getP(`offers.en.week2.items.${c.i}.0`)) || "Dòng mới", fields: [
-        txt("Món", "offers.{lang}.week2.items.{i}.0"), txt("Giá cũ", "offers.{lang}.week2.items.{i}.1"), txt("Giá mới", "offers.{lang}.week2.items.{i}.2"),
+    { h: "Next week's offer", fields: [
+      txt("When", "offers.{lang}.week2.when"), txt("Title", "offers.{lang}.week2.h"),
+      { t: "list", label: "Price lines", path: "offers.{lang}.week2.items", add: "Add line", compact: true, blank: () => ["", "", ""],
+        title: (c) => plain(getP(`offers.en.week2.items.${c.i}.0`)) || "New line", fields: [
+        txt("Dishes", "offers.{lang}.week2.items.{i}.0"), txt("Old price", "offers.{lang}.week2.items.{i}.1"), txt("New price", "offers.{lang}.week2.items.{i}.2"),
       ] },
     ] },
-    { h: "Ưu đãi hằng tuần", fields: [
-      { t: "list", path: "offers.{lang}.weekly", add: "Thêm ưu đãi", blank: () => ({ when: "", h: "", p: "" }),
-        title: (c) => plain(getP(`offers.en.weekly.${c.i}.h`)) || "Ưu đãi mới", fields: [
-        txt("Thời gian", "offers.{lang}.weekly.{i}.when"), txt("Tiêu đề", "offers.{lang}.weekly.{i}.h"), area("Nội dung", "offers.{lang}.weekly.{i}.p"),
+    { h: "Every week", fields: [
+      { t: "list", path: "offers.{lang}.weekly", add: "Add offer", blank: () => ({ when: "", h: "", p: "" }),
+        title: (c) => plain(getP(`offers.en.weekly.${c.i}.h`)) || "New offer", fields: [
+        txt("When", "offers.{lang}.weekly.{i}.when"), txt("Title", "offers.{lang}.weekly.{i}.h"), area("Text", "offers.{lang}.weekly.{i}.p"),
       ] },
     ] },
   ] },
 
   { id: "gift", label: "Gift card", sections: [
-    { h: "Mệnh giá", fields: [
-      { t: "nums", label: "Các mệnh giá (€)", path: "gift.amounts", hint: "Cách nhau bằng dấu phẩy, ví dụ: 20, 50, 100" },
+    { h: "Amounts", fields: [
+      { t: "nums", label: "Amounts (€)", path: "gift.amounts", hint: "Separated by commas, e.g. 20, 50, 100" },
       { t: "row", fields: [
-        { t: "num", label: "Chọn sẵn (€)", path: "gift.start" },
-        { t: "num", label: "Tự nhập: thấp nhất (€)", path: "gift.min" },
-        { t: "num", label: "Tự nhập: cao nhất (€)", path: "gift.max" },
+        { t: "num", label: "Preselected (€)", path: "gift.start" },
+        { t: "num", label: "Custom amount: minimum (€)", path: "gift.min" },
+        { t: "num", label: "Custom amount: maximum (€)", path: "gift.max" },
       ] },
     ] },
-    { h: "Nội dung", fields: [area("Giới thiệu", "gift.{lang}.p"), txt("Thời hạn", "gift.{lang}.validV"), txt("Cách mua", "gift.{lang}.buy")] },
+    { h: "Text", fields: [area("Description", "gift.{lang}.p"), txt("Valid for", "gift.{lang}.validV"), txt("How to buy", "gift.{lang}.buy")] },
   ] },
 
-  { id: "versions", label: "Phiên bản cũ", versions: true },
+  { id: "versions", label: "Versions", versions: true },
 ];
 
 /* ---------- fields ---------- */
@@ -271,10 +271,10 @@ function photoField(f, ctx) {
     put(wrap, 
       h("p", { class: "a-label" }, f.label),
       h("div", { class: "a-photo" },
-        v ? h("img", { class: "a-photo__img", src: photoSrc(v), alt: "" }) : h("span", { class: "a-photo__img a-photo__img--none" }, "Chưa có ảnh"),
+        v ? h("img", { class: "a-photo__img", src: photoSrc(v), alt: "" }) : h("span", { class: "a-photo__img a-photo__img--none" }, "No photo"),
         h("div", { class: "a-photo__btns" },
-          h("button", { type: "button", class: "a-btn a-btn--outline a-btn--sm", onclick: () => pickPhoto((nv) => { setP(path, nv); draw(); }) }, v ? "Đổi ảnh" : "Chọn ảnh"),
-          v ? h("button", { type: "button", class: "a-btn a-btn--sm", onclick: () => { setP(path, ""); draw(); } }, "Bỏ ảnh") : null,
+          h("button", { type: "button", class: "a-btn a-btn--outline a-btn--sm", onclick: () => pickPhoto((nv) => { setP(path, nv); draw(); }) }, v ? "Change photo" : "Choose photo"),
+          v ? h("button", { type: "button", class: "a-btn a-btn--sm", onclick: () => { setP(path, ""); draw(); } }, "Remove photo") : null,
         ),
       ),
       hint(f.hint),
@@ -284,7 +284,7 @@ function photoField(f, ctx) {
   return wrap;
 }
 
-const WEEK = [[1, "Thứ 2"], [2, "Thứ 3"], [3, "Thứ 4"], [4, "Thứ 5"], [5, "Thứ 6"], [6, "Thứ 7"], [0, "Chủ nhật"]];
+const WEEK = [[1, "Monday"], [2, "Tuesday"], [3, "Wednesday"], [4, "Thursday"], [5, "Friday"], [6, "Saturday"], [0, "Sunday"]];
 function hoursField(f) {
   const hours = getP(f.path);
   const opts = (sel) => Array.from({ length: 25 }, (_, n) => h("option", { value: n, selected: n === sel }, `${String(n).padStart(2, "0")}:00`));
@@ -293,8 +293,8 @@ function hoursField(f) {
     const id = `f${++uid}`;
     const open = h("input", { type: "checkbox", id });
     open.checked = !!v;
-    const from = h("select", { class: "a-input a-select", "aria-label": `${name}: mở lúc` }, opts(v ? v[0] : 11));
-    const to = h("select", { class: "a-input a-select", "aria-label": `${name}: đóng lúc` }, opts(v ? v[1] : 20));
+    const from = h("select", { class: "a-input a-select", "aria-label": `${name}: opens` }, opts(v ? v[0] : 11));
+    const to = h("select", { class: "a-input a-select", "aria-label": `${name}: closes` }, opts(v ? v[1] : 20));
     const sync = () => {
       from.disabled = to.disabled = !open.checked;
       const next = [...getP(f.path)];
@@ -303,9 +303,9 @@ function hoursField(f) {
     };
     open.addEventListener("change", sync); from.addEventListener("change", sync); to.addEventListener("change", sync);
     from.disabled = to.disabled = !v;
-    return h("tr", {}, h("th", { scope: "row" }, name), h("td", {}, h("label", { class: "a-check", for: id }, open, "Mở cửa")), h("td", {}, from), h("td", {}, "–"), h("td", {}, to));
+    return h("tr", {}, h("th", { scope: "row" }, name), h("td", {}, h("label", { class: "a-check", for: id }, open, "Open")), h("td", {}, from), h("td", {}, "–"), h("td", {}, to));
   });
-  return h("div", { class: "a-field" }, h("table", { class: "a-hours" }, h("tbody", {}, rows)), hint("Giờ đóng cửa phải sau giờ mở cửa."));
+  return h("div", { class: "a-field" }, h("table", { class: "a-hours" }, h("tbody", {}, rows)), hint("Closing time must be after opening time."));
 }
 
 /* ---------- lists ---------- */
@@ -321,12 +321,12 @@ function listField(f, ctx) {
     for (let k = 0; k < n; k++) {
       const c = { ...ctx, [idx]: k };
       const key = `${arrays()[0]}.${k}`;
-      const titleOf = () => (f.title ? f.title(c) : `Mục ${k + 1}`);
+      const titleOf = () => (f.title ? f.title(c) : `Item ${k + 1}`);
       const sum = h("span", { class: "a-item__title" }, titleOf());
       const actions = f.fixed ? null : h("span", { class: "a-item__actions" },
-        h("button", { type: "button", class: "a-icon-btn", "aria-label": "Lên", disabled: k === 0, onclick: (e) => { e.preventDefault(); op((a) => a.splice(k - 1, 0, a.splice(k, 1)[0])); } }, "↑"),
-        h("button", { type: "button", class: "a-icon-btn", "aria-label": "Xuống", disabled: k === n - 1, onclick: (e) => { e.preventDefault(); op((a) => a.splice(k + 1, 0, a.splice(k, 1)[0])); } }, "↓"),
-        h("button", { type: "button", class: "a-icon-btn a-icon-btn--danger", "aria-label": "Xoá", onclick: (e) => { e.preventDefault(); if (confirm(`Xoá "${titleOf()}"?`)) op((a) => a.splice(k, 1)); } }, "×"),
+        h("button", { type: "button", class: "a-icon-btn", "aria-label": "Move up", disabled: k === 0, onclick: (e) => { e.preventDefault(); op((a) => a.splice(k - 1, 0, a.splice(k, 1)[0])); } }, "↑"),
+        h("button", { type: "button", class: "a-icon-btn", "aria-label": "Move down", disabled: k === n - 1, onclick: (e) => { e.preventDefault(); op((a) => a.splice(k + 1, 0, a.splice(k, 1)[0])); } }, "↓"),
+        h("button", { type: "button", class: "a-icon-btn a-icon-btn--danger", "aria-label": "Delete", onclick: (e) => { e.preventDefault(); if (confirm(`Delete "${titleOf()}"?`)) op((a) => a.splice(k, 1)); } }, "×"),
       );
       const det = h("details", { class: "a-item", open: openItems.has(key), ontoggle: (e) => { e.target.open ? openItems.add(key) : openItems.delete(key); } },
         h("summary", {}, h("span", { class: "a-item__chev", "aria-hidden": "true" }), sum, actions),
@@ -337,12 +337,12 @@ function listField(f, ctx) {
     }
     put(wrap, 
       f.label ? h("p", { class: "a-label" }, f.label) : null,
-      n ? h("div", { class: "a-items" }, items) : h("p", { class: "a-empty" }, "Chưa có mục nào."),
+      n ? h("div", { class: "a-items" }, items) : h("p", { class: "a-empty" }, "No items yet."),
       f.fixed ? null : h("button", { type: "button", class: "a-btn a-btn--tint a-add", onclick: () => {
         op((a, p) => a.push(f.blank ? f.blank(p) : ""));
         openItems.add(`${arrays()[0]}.${first().length - 1}`);
         draw();
-      } }, `+ ${f.add || "Thêm"}`),
+      } }, `+ ${f.add || "Add"}`),
     );
   };
   draw();
@@ -376,7 +376,7 @@ function pickPhoto(cb) {
   JSON.stringify(content).replace(/"(\/media\/[0-9a-f]{20}\.(?:jpg|png|webp))"/g, (_, u) => uploaded.add(u));
   const all = [...uploaded, ...library];
   $("[data-picker-grid]").replaceChildren(...all.map((v) => h("button", { type: "button", class: "a-grid__item", title: v, onclick: () => choose(v) },
-    h("img", { src: photoSrc(v), alt: "", loading: "lazy" }), h("span", {}, v.startsWith("/") ? "Ảnh đã tải lên" : v))));
+    h("img", { src: photoSrc(v), alt: "", loading: "lazy" }), h("span", {}, v.startsWith("/") ? "Uploaded photo" : v))));
   picker.showModal();
 }
 function choose(v) { picker.close(); onPick?.(v); }
@@ -387,7 +387,7 @@ $("[data-upload]").addEventListener("change", async (e) => {
   e.target.value = "";
   if (!file) return;
   const status = $("[data-upload-status]");
-  status.textContent = "Đang tải ảnh lên…";
+  status.textContent = "Uploading photo…";
   try {
     const bmp = await createImageBitmap(file);
     const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
@@ -397,41 +397,41 @@ $("[data-upload]").addEventListener("change", async (e) => {
     const res = await fetch("/api/media", { method: "POST", headers: { "content-type": "image/jpeg" }, body: blob });
     const out = await res.json();
     if (!res.ok) throw new Error(out.error);
-    status.textContent = "Ảnh được thu nhỏ còn tối đa 1600px trước khi tải lên.";
+    status.textContent = "Photos are scaled down to at most 1600px before uploading.";
     choose(out.url);
   } catch (err) {
-    status.textContent = `Không tải được ảnh: ${err.message || "lỗi"}`;
+    status.textContent = `Could not upload the photo: ${err.message || "error"}`;
   }
 });
 
 /* ---------- versions ---------- */
-const when = (iso) => new Date(iso).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
+const when = (iso) => new Date(iso).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" });
 async function versionsPanel(panel) {
-  panel.replaceChildren(h("p", { class: "a-hint" }, "Đang tải…"));
+  panel.replaceChildren(h("p", { class: "a-hint" }, "Loading…"));
   const res = await fetch("/api/versions");
   const data = await res.json();
   const row = (label, id) => h("li", { class: "a-version" }, h("span", {}, label),
-    h("button", { type: "button", class: "a-btn a-btn--outline a-btn--sm", onclick: () => loadVersion(id, label) }, "Mở bản này"));
+    h("button", { type: "button", class: "a-btn a-btn--outline a-btn--sm", onclick: () => loadVersion(id, label) }, "Open this version"));
   panel.replaceChildren(h("section", { class: "a-section" },
-    h("div", { class: "a-section__head" }, h("h3", {}, "Các lần publish trước")),
+    h("div", { class: "a-section__head" }, h("h3", {}, "Earlier publishes")),
     h("div", { class: "a-section__body" },
-      h("p", { class: "a-note" }, "Mở một bản cũ để xem lại trong trình sửa. Bản đó chỉ lên website khi bạn bấm Publish."),
+      h("p", { class: "a-note" }, "Open an earlier version in the editor. It only goes live when you press Publish."),
       h("ul", { class: "a-versions" },
-        data.updated ? h("li", { class: "a-version" }, h("span", {}, `Đang chạy: publish lúc ${when(data.updated)}`)) : h("li", { class: "a-version" }, h("span", {}, "Đang chạy: nội dung gốc")),
-        data.items.map((v) => row(`Publish lúc ${when(v.date)}`, v.id)),
-        row("Nội dung gốc (lúc làm website)", "original"),
+        data.updated ? h("li", { class: "a-version" }, h("span", {}, `Live now: published ${when(data.updated)}`)) : h("li", { class: "a-version" }, h("span", {}, "Live now: the original content")),
+        data.items.map((v) => row(`Published ${when(v.date)}`, v.id)),
+        row("Original content (from when the site was built)", "original"),
       ),
     ),
   ));
 }
 async function loadVersion(id, label) {
-  if (dirty() && !confirm("Bỏ các thay đổi chưa publish để mở bản này?")) return;
+  if (dirty() && !confirm("Discard your unpublished changes and open this version?")) return;
   const res = await fetch(`/api/version?id=${encodeURIComponent(id)}`);
   const data = await res.json();
   if (!res.ok) return status(data.error, true);
   content = readable(data.content);
   changed();
-  status(`Đã mở: ${label}. Bấm Publish để đưa bản này lên website.`);
+  status(`Opened: ${label}. Press Publish to put this version live.`);
   go("info");
 }
 
@@ -467,34 +467,34 @@ window.addEventListener("hashchange", () => { tab = location.hash.slice(1); rend
 let publishing = false;
 async function publish() {
   if (!dirty() || publishing) return;
-  if (!confirm("Publish các thay đổi? Website sẽ cập nhật trong khoảng 1 phút.")) return;
+  if (!confirm("Publish your changes? The website updates within about a minute.")) return;
   publishing = true;
   changed();
-  status("Đang publish…");
-  $("[data-savebar-text]").textContent = "Đang publish…";
+  status("Publishing…");
+  $("[data-savebar-text]").textContent = "Publishing…";
   try {
     const res = await fetch("/api/publish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ content }) });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Không publish được.");
+    if (!res.ok) throw new Error(data.error || "Could not publish.");
     content = readable(data.content);
     savedText = JSON.stringify(content);
-    status(`Đã publish lúc ${when(data.updated)}. Website hiển thị nội dung mới trong khoảng 1 phút.`);
+    status(`Published ${when(data.updated)}. The website shows the new content within about a minute.`);
     render();
   } catch (err) {
     status(err.message, true);
   } finally {
     publishing = false;
-    $("[data-savebar-text]").replaceChildren(h("span", { class: "a-savedot", "aria-hidden": "true" }), "Bạn có thay đổi chưa publish");
+    $("[data-savebar-text]").replaceChildren(h("span", { class: "a-savedot", "aria-hidden": "true" }), "You have unpublished changes");
     changed();
   }
 }
 document.querySelectorAll("[data-publish]").forEach((b) => b.addEventListener("click", publish));
 $("[data-cancel]").addEventListener("click", () => {
-  if (!confirm("Huỷ mọi thay đổi chưa publish?")) return;
+  if (!confirm("Discard all unpublished changes?")) return;
   content = JSON.parse(savedText);
   changed();
   render();
-  status("Đã huỷ các thay đổi.");
+  status("Changes discarded.");
 });
 document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); publish(); } });
 window.addEventListener("beforeunload", (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
@@ -507,11 +507,11 @@ window.addEventListener("beforeunload", (e) => { if (dirty()) { e.preventDefault
     library = await lib.json().catch(() => []);
     content = readable(data.content);
     savedText = JSON.stringify(content);
-    $("[data-savebar-text]").replaceChildren(h("span", { class: "a-savedot", "aria-hidden": "true" }), "Bạn có thay đổi chưa publish");
-    status(data.updated ? `Lần publish gần nhất: ${when(data.updated)}.` : "Đang dùng nội dung gốc. Sửa rồi bấm Publish để đưa lên website.");
+    $("[data-savebar-text]").replaceChildren(h("span", { class: "a-savedot", "aria-hidden": "true" }), "You have unpublished changes");
+    status(data.updated ? `Last published: ${when(data.updated)}.` : "Showing the original content. Edit, then press Publish to put it live.");
     render();
     changed();
   } catch (err) {
-    status(`Không tải được nội dung: ${err.message || "lỗi mạng"}`, true);
+    status(`Could not load the content: ${err.message || "network error"}`, true);
   }
 })();

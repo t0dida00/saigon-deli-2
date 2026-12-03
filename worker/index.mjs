@@ -65,7 +65,7 @@ async function api(req, env, route) {
     if (checked.error) return fail(400, checked.error);
     const text = JSON.stringify(checked.content);
     const { text: before } = await currentContent(env);
-    if (text === (before ?? JSON.stringify(defaults))) return fail(400, "Không có thay đổi nào để publish.");
+    if (text === (before ?? JSON.stringify(defaults))) return fail(400, "There are no changes to publish.");
     // Keep the version being replaced, so it can be restored
     const now = new Date().toISOString();
     const versions = JSON.parse((await env.CONTENT.get("versions")) || "[]");
@@ -89,18 +89,18 @@ async function api(req, env, route) {
   if (route === "version" && method === "GET") {
     const id = new URL(req.url).searchParams.get("id") || "";
     if (id === "original") return json({ content: defaults });
-    if (!/^v-[\d\-:.TZ]+$/.test(id)) return fail(400, "Thiếu phiên bản.");
+    if (!/^v-[\d\-:.TZ]+$/.test(id)) return fail(400, "Missing version.");
     const text = await env.CONTENT.get(id);
-    if (!text) return fail(404, "Không tìm thấy phiên bản này.");
+    if (!text) return fail(404, "That version was not found.");
     return json({ content: JSON.parse(text) });
   }
 
   if (route === "media" && method === "POST") {
     const type = (req.headers.get("content-type") || "").split(";")[0];
     const ext = IMAGE_TYPES[type];
-    if (!ext) return fail(400, "Chỉ nhận ảnh JPEG, PNG hoặc WebP.");
+    if (!ext) return fail(400, "Only JPEG, PNG or WebP images.");
     const bytes = new Uint8Array(await req.arrayBuffer());
-    if (!bytes.length || bytes.length > MAX_IMAGE) return fail(400, "Ảnh quá lớn (tối đa 5 MB).");
+    if (!bytes.length || bytes.length > MAX_IMAGE) return fail(400, "Image too large (max 5 MB).");
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
     const name = [...digest.slice(0, 10)].map((b) => b.toString(16).padStart(2, "0")).join("") + "." + ext;
     await env.CONTENT.put(`media:${name}`, bytes, { metadata: { type } });
@@ -124,7 +124,7 @@ export default {
       try {
         return await api(req, env, path.slice(5).replace(/\/$/, ""));
       } catch (e) {
-        return fail(500, "Có lỗi khi lưu. Thử lại sau giây lát.");
+        return fail(500, "Something went wrong while saving. Try again in a moment.");
       }
     }
 
