@@ -38,8 +38,9 @@ const setP = (path, v) => {
   keys.reduce((o, k) => o[k], content)[last] = v;
   changed();
 };
-const fill = (tpl, ctx, lang) => tpl.replace(/\{(\w+)\}/g, (_, k) => (k === "lang" ? lang : ctx[k]));
-const isBi = (path) => path.includes("{lang}");
+const fill = (tpl, ctx, lang) => (typeof tpl === "object" ? tpl[lang] : tpl).replace(/\{(\w+)\}/g, (_, k) => (k === "lang" ? lang : ctx[k]));
+const isBi = (path) => typeof path === "object" || path.includes("{lang}");
+const other = (lang) => (lang === "fi" ? "en" : "fi");
 
 /* ---------- schema ---------- */
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -98,8 +99,8 @@ const TABS = [
     { h: "Featured dishes", note: "The home page shows the first 6 dishes. Use ↑ ↓ to change the order.", fields: [
       { t: "list", path: "tour", add: "Add dish", title: (c) => plain(getP(`tour.${c.i}.en`)) || "New dish",
         blank: () => ({ en: "", enLine: "", fi: "", fiLine: "", photo: "", colors: ["#e9b24f", "#8a3b22"] }), fields: [
-        { t: "row", fields: [txt("Name (FI)", "tour.{i}.fi"), txt("Name (EN)", "tour.{i}.en")] },
-        { t: "row", fields: [txt("Description (FI)", "tour.{i}.fiLine"), txt("Description (EN)", "tour.{i}.enLine")] },
+        txt("Name", { fi: "tour.{i}.fi", en: "tour.{i}.en" }),
+        txt("Description", { fi: "tour.{i}.fiLine", en: "tour.{i}.enLine" }),
         photo("Photo", "tour.{i}.photo"),
       ] },
     ] },
@@ -125,7 +126,7 @@ const TABS = [
         { t: "list", path: "weekly.{i}", add: "Add option", title: (c) => getP(`weekly.${c.i}.${c.j}.vi`) || "New dish", idx: "j",
           blank: () => ({ vi: "", fi: "", en: "", photo: "" }), fields: [
           txt("Dish name (Vietnamese)", "weekly.{i}.{j}.vi"),
-          { t: "row", fields: [txt("Description (FI)", "weekly.{i}.{j}.fi"), txt("Description (EN)", "weekly.{i}.{j}.en")] },
+          txt("Description", { fi: "weekly.{i}.{j}.fi", en: "weekly.{i}.{j}.en" }),
           photo("Photo", "weekly.{i}.{j}.photo", { hint: "Without a photo, a phở bowl icon is shown." }),
         ] },
       ] },
@@ -137,18 +138,17 @@ const TABS = [
     { h: "Menu sections", note: "Each section is a tab in the menu's category bar. Open a section to edit its dishes.", fields: [
       { t: "list", path: "menu.sections", add: "Add section", title: (c) => `${getP(`menu.sections.${c.i}.en`) || "New section"} · ${getP(`menu.sections.${c.i}.items`).length} dishes`,
         blank: () => ({ id: "", fi: "", en: "", lead: { fi: "", en: "" }, items: [] }), fields: [
-        { t: "row", fields: [txt("Section name (FI)", "menu.sections.{i}.fi"), txt("Section name (EN)", "menu.sections.{i}.en")] },
-        { t: "row", fields: [txt("Line under the section name (FI)", "menu.sections.{i}.lead.fi"), txt("Line under the section name (EN)", "menu.sections.{i}.lead.en")] },
+        txt("Section name", { fi: "menu.sections.{i}.fi", en: "menu.sections.{i}.en" }),
+        txt("Line under the section name", { fi: "menu.sections.{i}.lead.fi", en: "menu.sections.{i}.lead.en" }),
         { t: "list", label: "Dishes", path: "menu.sections.{i}.items", add: "Add dish", idx: "j",
           title: (c) => { const it = getP(`menu.sections.${c.i}.items.${c.j}`); return `${it.vi || it.en || "New dish"}${it.price ? ` · ${it.price.replace(".", ",")} €` : ""}${it.best ? " · ★ Best seller" : ""}`; },
           blank: () => ({ en: "", fi: "", vi: "", descEn: "", descFi: "", price: "13.90", sizeEn: "", sizeFi: "", tags: [], photo: "", best: false }), fields: [
           txt("Vietnamese name", "menu.sections.{i}.items.{j}.vi"),
-          { t: "row", fields: [txt("Name (FI)", "menu.sections.{i}.items.{j}.fi"), txt("Name (EN)", "menu.sections.{i}.items.{j}.en")] },
-          { t: "row", fields: [area("Description (FI)", "menu.sections.{i}.items.{j}.descFi"), area("Description (EN)", "menu.sections.{i}.items.{j}.descEn")] },
+          txt("Name", { fi: "menu.sections.{i}.items.{j}.fi", en: "menu.sections.{i}.items.{j}.en" }),
+          area("Description", { fi: "menu.sections.{i}.items.{j}.descFi", en: "menu.sections.{i}.items.{j}.descEn" }),
           { t: "row", fields: [
             txt("Price (€)", "menu.sections.{i}.items.{j}.price", { hint: "Use a dot: 13.90" }),
-            txt("Portion (FI)", "menu.sections.{i}.items.{j}.sizeFi", { hint: "E.g. 3 kpl" }),
-            txt("Portion (EN)", "menu.sections.{i}.items.{j}.sizeEn", { hint: "E.g. 3 pcs" }),
+            txt("Portion", { fi: "menu.sections.{i}.items.{j}.sizeFi", en: "menu.sections.{i}.items.{j}.sizeEn" }, { hint: "E.g. 3 kpl / 3 pcs" }),
           ] },
           { t: "row", fields: [
             { t: "bool", label: "Best seller", path: "menu.sections.{i}.items.{j}.best" },
@@ -224,12 +224,20 @@ function textField(f, ctx) {
     const [el, id] = input(f, fill(f.path, ctx));
     return h("div", { class: "a-field" }, label(f.label, id), el, hint(f.hint));
   }
-  // one input per language, side by side
-  const pair = LANGS.map(([lang, tag]) => {
-    const [el, id] = input(f, fill(f.path, ctx, lang));
-    return h("div", { class: "a-bi__col" }, h("label", { class: "a-lang", for: id }, tag), el);
-  });
-  return h("div", { class: "a-field" }, h("p", { class: "a-label" }, f.label), h("div", { class: "a-bi" }, pair), hint(f.hint));
+  // bilingual: one input in the language picked in the card's FI | EN switch;
+  // when it's empty, the other language shows as placeholder with "Not translated yet"
+  const lang = ctx.lang || "fi";
+  const path = fill(f.path, ctx, lang);
+  const [el, id] = input(f, path);
+  const otherText = () => String(getP(fill(f.path, ctx, other(lang))) ?? "");
+  const missing = h("p", { class: "a-hint a-hint--missing" }, "Not translated yet");
+  const sync = () => { missing.hidden = !!el.value.trim() || !otherText().trim(); };
+  el.placeholder = otherText();
+  el.addEventListener("input", sync);
+  sync();
+  return h("div", { class: "a-field" },
+    h("label", { class: "a-label", for: id }, f.label, h("span", { class: "a-label__lang" }, lang.toUpperCase())),
+    el, missing, hint(f.hint));
 }
 
 function boolField(f, ctx) {
@@ -447,6 +455,55 @@ function changed() {
   $("[data-savebar]").hidden = !d;
 }
 
+// every bilingual [fi path, en path] in a list of fields (lists expanded), for the untranslated dots
+function biPaths(fields, ctx, out = []) {
+  for (const f of fields) {
+    if (f.t === "row") biPaths(f.fields, ctx, out);
+    else if (f.t === "list") {
+      const idx = f.idx || "i";
+      const n = (getP(fill(f.path, ctx, "fi")) || []).length;
+      for (let k = 0; k < n; k++) biPaths(f.fields, { ...ctx, [idx]: k }, out);
+    } else if ((f.t === "text" || f.t === "area") && isBi(f.path)) out.push([fill(f.path, ctx, "fi"), fill(f.path, ctx, "en")]);
+  }
+  return out;
+}
+const blank = (v) => !String(v ?? "").trim();
+let lastLang = localStorage.getItem("sd-admin-lang") === "en" ? "en" : "fi";
+
+function sectionCard(s) {
+  const bi = biPaths(s.fields, {}).length > 0;
+  let lang = lastLang;
+  const body = h("div", { class: "a-section__body" });
+  const btns = LANGS.map(([l, tag]) => h("button", { type: "button", class: "a-langsw__btn", "data-lang": l, onclick: () => setLang(l) }, tag, h("span", { class: "a-langsw__dot", title: "Not translated yet", "aria-hidden": "true" })));
+  const sw = bi ? h("div", { class: "a-langsw", role: "group", "aria-label": "Language of the texts in this card" }, btns) : null;
+  const dots = () => {
+    if (!bi) return;
+    const pairs = biPaths(s.fields, {});
+    for (const b of btns) {
+      const l = b.dataset.lang, i = l === "fi" ? 0 : 1;
+      const miss = pairs.some((p) => blank(getP(p[i])) && !blank(getP(p[1 - i])));
+      b.classList.toggle("is-missing", miss);
+      b.setAttribute("aria-label", `${l === "fi" ? "Finnish" : "English"}${miss ? " (not translated yet)" : ""}`);
+    }
+  };
+  const draw = () => {
+    for (const b of btns) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    put(body, s.note ? h("p", { class: "a-note" }, s.note) : null, s.fields.map((f) => field(f, { lang })));
+    dots();
+  };
+  function setLang(l) {
+    if (l === lang) return;
+    lang = lastLang = l;
+    localStorage.setItem("sd-admin-lang", l);
+    draw();
+  }
+  const card = h("section", { class: "a-section" }, h("div", { class: "a-section__head" }, h("h3", {}, s.h), sw), body);
+  card.addEventListener("input", dots);
+  card.addEventListener("click", (e) => { if (e.target.closest(".a-add, .a-icon-btn--danger")) setTimeout(dots); });
+  draw();
+  return card;
+}
+
 function render() {
   const t = TABS.find((x) => x.id === tab) || TABS[0];
   tab = t.id;
@@ -456,10 +513,7 @@ function render() {
   $("[data-title]").textContent = t.label;
   const panel = $("[data-panel]");
   if (t.versions) return versionsPanel(panel);
-  panel.replaceChildren(...t.sections.map((s) => h("section", { class: "a-section" },
-    h("div", { class: "a-section__head" }, h("h3", {}, s.h)),
-    h("div", { class: "a-section__body" }, s.note ? h("p", { class: "a-note" }, s.note) : null, s.fields.map((f) => field(f, {}))),
-  )));
+  panel.replaceChildren(...t.sections.map(sectionCard));
 }
 function go(id) { tab = id; history.replaceState(null, "", `#${id}`); render(); }
 window.addEventListener("hashchange", () => { tab = location.hash.slice(1); render(); });
