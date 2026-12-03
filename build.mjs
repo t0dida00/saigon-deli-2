@@ -55,6 +55,8 @@ function layout({ lang, path, title, desc, body, current, bodyClass = "" }) {
   const t = ui[lang];
   const file = outFile(lang, path);
   const L = (p) => link(file, lang, p);
+  // the home page has its own contact section, so its footer skips the contact block
+  const isHome = path === "index.html";
   const navLinks = NAV.map(([p, k]) => `<a href="${L(p)}"${current === p ? ' aria-current="page"' : ""}>${t.nav[k]}</a>`).join("\n          ");
   return `<!doctype html>
 <html lang="${lang}">
@@ -91,9 +93,21 @@ ${bodyClass.includes("theme-noir") ? '  <link href="https://fonts.googleapis.com
 ${body}
   </main>
 
-  <footer class="footer">
+  <footer class="footer${isHome ? " footer--home" : ""}">
     <div class="container footer__top">
-      <nav class="footer__nav" aria-labelledby="foot-explore">
+${isHome ? "" : `      <a href="${L("index.html")}" class="footer__logo" aria-label="${site.name}">${MARK}<span>${site.name}</span></a>
+      <address class="footer__contact">
+        <a href="${mapsUrl}" target="_blank" rel="noopener">${site.address}</a>
+        <a href="${site.phoneHref}">${site.phone}</a>
+        <a href="mailto:${site.email}">${site.email}</a>
+      </address>
+      <p class="footer__open">${t.footerOpen}</p>
+      <div class="footer__social">
+        <a href="${site.social.instagram}" aria-label="Instagram">${ICON.ig}</a>
+        <a href="${site.social.facebook}" aria-label="Facebook">${ICON.fb}</a>
+        <a href="${site.social.tiktok}" aria-label="TikTok">${ICON.tt}</a>
+      </div>
+`}      <nav class="footer__nav" aria-labelledby="foot-explore">
         <h2 class="footer__navh" id="foot-explore">${t.nav.explore}</h2>
         <div class="footer__links">${FOOT_NAV.map(([p, k]) => `<a href="${L(p)}"${current === p && k !== "combo" ? ' aria-current="page"' : ""}>${t.nav[k]}</a>`).join("")}</div>
       </nav>

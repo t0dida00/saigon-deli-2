@@ -976,9 +976,9 @@ html, body { overflow-x: clip; }
   .coop { grid-template-columns: 1fr; }
 }
 .rc-h { font-family: var(--font-noir); }
-/* Footer is now only Explore + legal row */
-.footer { padding-top: 56px; }
-.footer__nav { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Home footer is only Explore + legal row (the page has its own contact section) */
+.footer--home { padding-top: 56px; }
+.footer--home .footer__nav { margin-top: 0; padding-top: 0; border-top: 0; }
 /* Gallery captions: name above price so long Finnish names never push the price out */
 .gal__cap { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; }
 .gal__cap b { overflow-wrap: anywhere; hyphens: auto; line-height: 1.25; }
