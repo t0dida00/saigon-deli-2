@@ -61,6 +61,17 @@
     <div class="a-grid" data-picker-grid></div>
   </dialog>
 
+  <dialog class="a-dialog" data-dishes aria-labelledby="dishes-h">
+    <div class="a-dialog__head">
+      <h2 id="dishes-h">Choose a dish from the menu</h2>
+      <button type="button" class="a-icon-btn" data-dishes-close aria-label="Close">×</button>
+    </div>
+    <div class="a-dialog__tools">
+      <input class="a-input" type="search" placeholder="Search: bún, pho, chicken…" aria-label="Search the menu" data-dish-q />
+    </div>
+    <div class="a-dishes" data-dish-list></div>
+  </dialog>
+
   <script src="/admin/admin.js" type="module"></script>
 </body>
 </html>

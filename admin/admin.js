@@ -123,7 +123,9 @@ const TABS = [
       txt("Title", "home.{lang}.signatureH"),
       txt("Note", "home.{lang}.signatureNote"),
       { t: "list", path: "weekly", fixed: true, title: (c) => `${DAYS[c.i]}: ${getP(`weekly.${c.i}`).map((d) => d.vi).filter(Boolean).join(" / ") || "no dishes yet"}`, fields: [
-        { t: "list", path: "weekly.{i}", add: "Add option", title: (c) => getP(`weekly.${c.i}.${c.j}.vi`) || "New dish", idx: "j",
+        { t: "list", path: "weekly.{i}", add: "Add new dish",
+          // or copy a dish from the menu: Vietnamese name, FI/EN name as the line under it, photo
+          fromMenu: (it) => ({ vi: it.vi || it.en, fi: it.fi, en: it.en, photo: it.photo }), title: (c) => getP(`weekly.${c.i}.${c.j}.vi`) || "New dish", idx: "j",
           blank: () => ({ vi: "", fi: "", en: "", photo: "" }), fields: [
           txt("Dish name (Vietnamese)", "weekly.{i}.{j}.vi"),
           txt("Description", { fi: "weekly.{i}.{j}.fi", en: "weekly.{i}.{j}.en" }),
@@ -321,7 +323,12 @@ function listField(f, ctx) {
   const idx = f.idx || "i";
   const arrays = () => (isBi(f.path) ? LANGS.map(([l]) => fill(f.path, ctx, l)) : [fill(f.path, ctx)]).concat(f.also ? f.also.map((p) => fill(p, ctx)) : []);
   const first = () => getP(arrays()[0]);
-  const op = (fn) => { for (const p of arrays()) { const a = [...getP(p)]; fn(a, p); setP(p, a); } draw(); };
+  // after adding, moving or removing: redraw, and update the titles of the items around this list (e.g. "Monday: …")
+  const op = (fn) => {
+    for (const p of arrays()) { const a = [...getP(p)]; fn(a, p); setP(p, a); }
+    draw();
+    for (let el = wrap.closest("details"); el; el = el.parentElement?.closest("details")) el._refresh?.();
+  };
   const wrap = h("div", { class: `a-list${f.compact ? " a-list--compact" : ""}` });
   const draw = () => {
     const n = first().length;
@@ -346,11 +353,18 @@ function listField(f, ctx) {
     put(wrap, 
       f.label ? h("p", { class: "a-label" }, f.label) : null,
       n ? h("div", { class: "a-items" }, items) : h("p", { class: "a-empty" }, "No items yet."),
-      f.fixed ? null : h("button", { type: "button", class: "a-btn a-btn--tint a-add", onclick: () => {
-        op((a, p) => a.push(f.blank ? f.blank(p) : ""));
-        openItems.add(`${arrays()[0]}.${first().length - 1}`);
-        draw();
-      } }, `+ ${f.add || "Add"}`),
+      f.fixed ? null : h("div", { class: "a-add-row" },
+        f.fromMenu ? h("button", { type: "button", class: "a-btn a-btn--tint a-add", onclick: () => pickDish((it) => {
+          op((a) => a.push(f.fromMenu(it)));
+          openItems.add(`${arrays()[0]}.${first().length - 1}`);
+          draw();
+        }) }, "+ Choose from menu") : null,
+        h("button", { type: "button", class: f.fromMenu ? "a-btn a-add" : "a-btn a-btn--tint a-add", onclick: () => {
+          op((a, p) => a.push(f.blank ? f.blank(p) : ""));
+          openItems.add(`${arrays()[0]}.${first().length - 1}`);
+          draw();
+        } }, `+ ${f.add || "Add"}`),
+      ),
     );
   };
   draw();
@@ -411,6 +425,35 @@ $("[data-upload]").addEventListener("change", async (e) => {
     status.textContent = `Could not upload the photo: ${err.message || "error"}`;
   }
 });
+
+/* ---------- dish picker (a dish from the menu, as it is in the editor now) ---------- */
+const dishDialog = $("[data-dishes]");
+let onDish = null;
+function pickDish(cb) {
+  onDish = cb;
+  const q = $("[data-dish-q]");
+  q.value = "";
+  drawDishes("");
+  dishDialog.showModal();
+  q.focus();
+}
+function drawDishes(query) {
+  const words = query.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/\s+/).filter(Boolean);
+  const plainText = (it) => `${it.vi} ${it.en} ${it.fi}`.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const groups = content.menu.sections.map((sec) => {
+    const items = sec.items.filter((it) => words.every((w) => plainText(it).includes(w)));
+    if (!items.length) return null;
+    return h("section", { class: "a-dishes__sec" }, h("h3", {}, sec.en || sec.fi),
+      h("div", { class: "a-dishes__list" }, items.map((it) => h("button", { type: "button", class: "a-dish", onclick: () => { dishDialog.close(); onDish?.(it); } },
+        it.photo ? h("img", { src: photoSrc(it.photo), alt: "", loading: "lazy" }) : h("span", { class: "a-dish__none", "aria-hidden": "true" }, "No photo"),
+        h("span", { class: "a-dish__txt" }, h("b", {}, it.vi || it.en), h("span", {}, [it.en, it.fi].filter(Boolean).join(" · "))),
+        h("span", { class: "a-dish__price" }, `${String(it.price).replace(".", ",")} €`),
+      ))));
+  });
+  put($("[data-dish-list]"), groups.some(Boolean) ? groups : h("p", { class: "a-empty" }, "No dishes match."));
+}
+$("[data-dish-q]").addEventListener("input", (e) => drawDishes(e.target.value));
+$("[data-dishes-close]").addEventListener("click", () => dishDialog.close());
 
 /* ---------- versions ---------- */
 const when = (iso) => new Date(iso).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" });
