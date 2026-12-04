@@ -6,6 +6,12 @@
 
   document.querySelectorAll("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
 
+  // Old links to the home page's combo section (#combo) go to the Combo page
+  if (location.hash === "#combo" && document.body.classList.contains("is-home")) {
+    const to = document.querySelector('.nav__links a[href*="combo"]');
+    if (to) location.replace(to.href);
+  }
+
   // Header: border on scroll, mobile menu
   const nav = document.querySelector(".nav");
   const onScroll = () => nav.classList.toggle("is-scrolled", window.scrollY > 8);

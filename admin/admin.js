@@ -109,14 +109,13 @@ const TABS = [
     { h: "Google (SEO)", fields: [txt("Page title", "home.{lang}.title"), area("Description", "home.{lang}.desc")] },
   ] },
 
-  { id: "combo", label: "Weekly combo", sections: [
-    { h: "Combo", fields: [
-      txt("Small line", "home.{lang}.storyOver"),
-      txt("Title", "home.{lang}.storyH"),
-      area("Intro paragraph", "home.{lang}.story.0"),
+  { id: "combo", label: "Combo page", sections: [
+    { h: "Combo", note: "Shown on its own page: /combo (FI) and /en/combo (EN).", fields: [
+      txt("Title", "home.{lang}.storyH", { hint: "The big heading at the top of the page." }),
+      area("Intro paragraph", "home.{lang}.story.0", { hint: "Under the heading; also used as the Google description." }),
       { t: "list", label: "Ordering details (bullet points)", path: "home.{lang}.story.1", add: "Add line", compact: true,
         title: (c) => plain(getP(`home.en.story.1.${c.i}.0`)) || "New line", blank: () => ["", ""], fields: [
-        txt("Label", "home.{lang}.story.1.{i}.0"), txt("Text", "home.{lang}.story.1.{i}.1"),
+        txt("Label", "home.{lang}.story.1.{i}.0"), txt("Text", "home.{lang}.story.1.{i}.1", { hint: "Separate parts with a comma and a space to show them as bullet points (3,99 € stays as it is)." }),
       ] },
     ] },
     { h: "This week's menu", fields: [

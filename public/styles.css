@@ -1137,3 +1137,24 @@ html:not(.promo-off) .has-promo .mn-sec { scroll-margin-top: calc(150px + var(--
 .cb__facts span { color: #e6e6e6; font-weight: 600; margin-right: .4em; }
 .cb__facts span::after { content: ":"; }
 @media (max-width: 1023px) { .cb__facts { border-top: 0; padding-top: 0; } }
+
+/* ===== Combo page: ordering facts as a row of cards above the weekly menu ===== */
+.cb--page { padding-top: 24px; }
+.cb--page .cb__text { display: block; max-width: none; margin: 0 0 24px; }
+.cb--page .cb__facts { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 0; border-top: 0; }
+.cb--page .cb__facts li { padding: 16px 18px; border: 1px solid #262626; border-radius: 16px; background: #111; font-size: 1rem; color: #e6e6e6; }
+.cb--page .cb__facts li::before { display: none; }
+.cb--page .cb__facts span { display: block; margin: 0 0 6px; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+.cb--page .cb__facts span::after { content: none; }
+.cb--page .cb__text { max-width: 1080px; margin-inline: auto; }
+@media (max-width: 599px) {
+  .cb--page .cb__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cb--page .cb__facts li { padding: 12px 14px; font-size: .9375rem; }
+  .cb--page .cb__facts li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+.cb--page .cb__ic { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 14px; border-radius: 12px; background: #0f2a35; color: var(--teal); font-style: normal; }
+.cb--page .cb__ic .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 599px) { .cb--page .cb__ic { width: 34px; height: 34px; margin-bottom: 10px; border-radius: 10px; } .cb--page .cb__ic .ic { width: 18px; height: 18px; } }
+.cb--page .cb__sub { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cb--page .cb__facts .cb__sub li { position: relative; padding: 0 0 0 14px; border: 0; border-radius: 0; background: none; font-size: inherit; }
+.cb--page .cb__facts .cb__sub li::before { display: block; content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }

@@ -47,8 +47,16 @@ const ICON = {
   fb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8h-2a1 1 0 0 0-1 1v3h3l-.5 3H12v6H9v-6H7v-3h2V9a4 4 0 0 1 4-4h2z"/></svg>',
   tt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3-3.46M14 3c.5 2.5 2.5 4.5 5 5"/></svg>',
   clock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',  cal: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>',
+  bag: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 13H7L6 8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>',
+  home: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+  truck: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg>',
+  info: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>',
 };
+// combo facts: "a, b, c" (comma + space) becomes bullet points; "3,99" (no space) stays as it is
+const factValue = (v) => { const parts = String(v).split(/,\s+/).filter(Boolean); return parts.length > 1 ? `<ul class="cb__sub">${parts.map((x) => `<li>${cap(x)}</li>`).join("")}</ul>` : v; };
+// combo facts: icon chosen from the English label, so it follows the item when it is moved in /admin
+const factIcon = (label) => { const l = String(label).toLowerCase(); return /order/.test(l) ? ICON.cal : /pick/.test(l) ? ICON.bag : /home/.test(l) ? ICON.home : /deliver/.test(l) ? ICON.truck : ICON.info; };
 
 /** All pages for a content object: [[file, render()], ...]. */
 export function createSite(C) {
@@ -64,8 +72,8 @@ const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
 // "On the table today" shows the first TOUR_MAX dishes of `tour` (reorder them in /admin)
 const TOUR_MAX = 6;
 // Header: what a guest looks for first. Footer: every page.
-const NAV = [["menu.html", "menu"], ["index.html#combo", "combo"], ["gallery.html", "gallery"], ["offers.html", "offers"], ["giftcard.html", "gift"], ["index.html#visit", "visit"]];
-const FOOT_NAV = [["index.html", "home"], ["menu.html", "menu"], ["index.html#combo", "combo"], ["gallery.html", "gallery"], ["recipes.html", "recipes"], ["offers.html", "offers"], ["giftcard.html", "gift"], ["cooperation.html", "coop"]];
+const NAV = [["menu.html", "menu"], ["combo.html", "combo"], ["gallery.html", "gallery"], ["offers.html", "offers"], ["giftcard.html", "gift"], ["index.html#visit", "visit"]];
+const FOOT_NAV = [["index.html", "home"], ["menu.html", "menu"], ["combo.html", "combo"], ["gallery.html", "gallery"], ["recipes.html", "recipes"], ["offers.html", "offers"], ["giftcard.html", "gift"], ["cooperation.html", "coop"]];
 
 function layout({ lang, path, title, desc, body, current, bodyClass = "" }) {
   const t = ui[lang];
@@ -135,7 +143,7 @@ ${isHome ? "" : `      <a href="${L("index.html")}" class="footer__logo" aria-la
       </div>
 `}      <nav class="footer__nav" aria-labelledby="foot-explore">
         <h2 class="footer__navh" id="foot-explore">${t.nav.explore}</h2>
-        <div class="footer__links">${FOOT_NAV.map(([p, k]) => `<a href="${L(p)}"${current === p && k !== "combo" ? ' aria-current="page"' : ""}>${t.nav[k]}</a>`).join("")}</div>
+        <div class="footer__links">${FOOT_NAV.map(([p, k]) => `<a href="${L(p)}"${current === p ? ' aria-current="page"' : ""}>${t.nav[k]}</a>`).join("")}</div>
       </nav>
     </div>
     <div class="container footer__base">
@@ -261,30 +269,6 @@ function pageHome(lang) {
       </div>
     </section>
 
-    <section class="story cb" id="combo">
-      <div class="container">
-        <header class="cb__head">
-          <p class="overline">${c.storyOver}</p>
-          <h2>${c.storyH}</h2>
-        </header>
-        <div class="cb__text">${c.story.map((p) => Array.isArray(p) ? `<ul class="cb__facts">${p.map(([k, v]) => `<li><span>${k}</span>${v}</li>`).join("")}</ul>` : `<p>${p}</p>`).join("")}</div>
-        <div class="wk">
-          <div class="wk__head"><h3>${c.signatureH}</h3><span>${c.signatureNote}</span></div>
-          <ol class="wk__list">${weekly.map((dishes, i) => `
-            <li class="wk__row" data-wd="${i + 1}">
-              <p class="wk__day">${cap(t.daysShort[i + 1])}<em class="wk__today">${c.signatureToday}</em></p>
-              <div class="wk__opts">${dishes.map(({ vi, [lang]: sub, photo: ph }) => `
-                <figure class="wk__opt">
-                  ${ph ? `<button type="button" class="wk__zoom" data-full="${imgLg(file, ph)}" data-name="${esc(vi)}" data-vi="${esc(sub)}" data-price="" aria-haspopup="dialog" aria-label="${esc(vi)}"><img class="wk__img" src="${imgSm(file, ph)}" alt="" loading="lazy" decoding="async" /></button>` : `<span class="wk__img wk__img--ph" aria-hidden="true">${MARK}</span>`}
-                  <figcaption><span class="wk__vi">${vi}</span><span class="wk__sub">${sub}</span></figcaption>
-                </figure>`).join(`<span class="wk__or">${c.signatureOr}</span>`)}
-              </div>
-            </li>`).join("")}
-          </ol>
-        </div>
-      </div>
-    </section>
-    ${lightbox(lang)}
 
     <section class="visit" id="visit">
       <div class="container">
@@ -581,6 +565,34 @@ function pageGallery(lang) {
   return layout({ lang, path, title: c.title, desc: c.desc, body, current: path, bodyClass: "theme-noir" });
 }
 
+// Combo page: weekday lunches (text from home.{lang}.story*, dishes from weekly)
+function pageCombo(lang) {
+  const c = home[lang], t = ui[lang], path = "combo.html", file = outFile(lang, path);
+  const lead = c.story.find((p) => typeof p === "string");
+  const body = `${subHero(c.storyH, lead || "")}
+    <section class="story cb cb--page">
+      <div class="container">
+        <div class="cb__text">${c.story.filter((p) => p !== lead).map((p) => Array.isArray(p) ? `<ul class="cb__facts">${p.map(([k, v], n) => `<li><i class="cb__ic">${factIcon(home.en.story[1]?.[n]?.[0] || k)}</i><span>${k}</span>${factValue(v)}</li>`).join("")}</ul>` : `<p>${p}</p>`).join("")}</div>
+        <div class="wk">
+          <div class="wk__head"><h3>${c.signatureH}</h3><span>${c.signatureNote}</span></div>
+          <ol class="wk__list">${weekly.map((dishes, i) => `
+            <li class="wk__row" data-wd="${i + 1}">
+              <p class="wk__day">${cap(t.daysShort[i + 1])}<em class="wk__today">${c.signatureToday}</em></p>
+              <div class="wk__opts">${dishes.map(({ vi, [lang]: sub, photo: ph }) => `
+                <figure class="wk__opt">
+                  ${ph ? `<button type="button" class="wk__zoom" data-full="${imgLg(file, ph)}" data-name="${esc(vi)}" data-vi="${esc(sub)}" data-price="" aria-haspopup="dialog" aria-label="${esc(vi)}"><img class="wk__img" src="${imgSm(file, ph)}" alt="" loading="lazy" decoding="async" /></button>` : `<span class="wk__img wk__img--ph" aria-hidden="true">${MARK}</span>`}
+                  <figcaption><span class="wk__vi">${vi}</span><span class="wk__sub">${sub}</span></figcaption>
+                </figure>`).join(`<span class="wk__or">${c.signatureOr}</span>`)}
+              </div>
+            </li>`).join("")}
+          </ol>
+        </div>
+      </div>
+    </section>
+    ${lightbox(lang)}`;
+  return layout({ lang, path, title: `${c.storyH.replace(/&nbsp;/g, " ")} | ${site.name}, Oulu`, desc: String(lead || c.storyH).replace(/&nbsp;/g, " "), body, current: path, bodyClass: "theme-noir" });
+}
+
 function pageRecipes(lang) {
   const r = recipes.page, path = "recipes.html", file = outFile(lang, path);
   const all = menu.sections.flatMap((s) => s.items);
@@ -656,6 +668,7 @@ function page404() {
   for (const lang of LANGS) {
     pages.push([outFile(lang, "index.html"), () => pageHome(lang)]);
     pages.push([outFile(lang, "menu.html"), () => pageMenu(lang)]);
+    pages.push([outFile(lang, "combo.html"), () => pageCombo(lang)]);
     pages.push([outFile(lang, "blog.html"), () => pageBlog(lang)]);
     for (const p of blog.posts) pages.push([outFile(lang, `blog/${p.slug}.html`), () => pagePost(lang, p)]);
     pages.push([outFile(lang, "offers.html"), () => pageOffers(lang)]);
