@@ -163,6 +163,44 @@ const TABS = [
     ] },
   ] },
 
+  { id: "recipes", label: "Recipes", sections: [
+    { h: "Recipes page header", note: "PLACEHOLDER: these recipes were written for the layout. The kitchen must check every ingredient and allergen before relying on them.", fields: [
+      txt("Title", { fi: "recipes.page.h1.fi", en: "recipes.page.h1.en" }),
+      area("Intro text", { fi: "recipes.page.intro.fi", en: "recipes.page.intro.en" }),
+      area("Allergy note", { fi: "recipes.page.note.fi", en: "recipes.page.note.en" }),
+    ] },
+    { h: "Recipe groups", note: "Each group has cooking steps, a video and its dishes. A dish shows the photo of the menu dish with the same Vietnamese name.", fields: [
+      { t: "list", path: "recipes.sections", add: "Add group", title: (c) => `${getP(`recipes.sections.${c.i}.group.en`) || "New group"} · ${getP(`recipes.sections.${c.i}.dishes`).length} dishes`,
+        blank: () => ({ group: { fi: "", en: "" }, steps: { fi: [], en: [] }, video: { yt: "", title: "" }, dishes: [] }), fields: [
+        txt("Group name", { fi: "recipes.sections.{i}.group.fi", en: "recipes.sections.{i}.group.en" }),
+        { t: "list", label: "Cook it at home (steps)", path: "recipes.sections.{i}.steps.{lang}", add: "Add step", idx: "k", compact: true,
+          title: (c) => `${c.k + 1}. ${plain(getP(`recipes.sections.${c.i}.steps.en.${c.k}`)) || "New step"}`, blank: () => "", fields: [
+          area("Step", "recipes.sections.{i}.steps.{lang}.{k}"),
+        ] },
+        { t: "row", fields: [
+          txt("YouTube video id", "recipes.sections.{i}.video.yt", { hint: "The 11 characters after v= in the YouTube link. Empty shows “Video coming soon”." }),
+          txt("Video title (for screen readers)", "recipes.sections.{i}.video.title"),
+        ] },
+        { t: "list", label: "Dishes", path: "recipes.sections.{i}.dishes", add: "Add new dish", idx: "j",
+          fromMenu: (it) => ({ name: { fi: it.fi, en: it.en }, vi: it.vi || it.en, ing: { fi: "", en: "" }, al: [], eat: { fi: [], en: [] } }),
+          title: (c) => getP(`recipes.sections.${c.i}.dishes.${c.j}.vi`) || getP(`recipes.sections.${c.i}.dishes.${c.j}.name.en`) || "New dish",
+          blank: () => ({ name: { fi: "", en: "" }, vi: "", ing: { fi: "", en: "" }, al: [], eat: { fi: [], en: [] } }), fields: [
+          txt("Vietnamese name", "recipes.sections.{i}.dishes.{j}.vi"),
+          txt("Name", { fi: "recipes.sections.{i}.dishes.{j}.name.fi", en: "recipes.sections.{i}.dishes.{j}.name.en" }),
+          area("Ingredients", { fi: "recipes.sections.{i}.dishes.{j}.ing.fi", en: "recipes.sections.{i}.dishes.{j}.ing.en" }),
+          { t: "list", label: "Allergens", path: "recipes.sections.{i}.dishes.{j}.al", add: "Add allergen", idx: "k", compact: true,
+            title: (c) => getP(`recipes.sections.${c.i}.dishes.${c.j}.al.${c.k}.en`) || "New allergen", blank: () => ({ fi: "", en: "" }), fields: [
+            txt("Allergen", { fi: "recipes.sections.{i}.dishes.{j}.al.{k}.fi", en: "recipes.sections.{i}.dishes.{j}.al.{k}.en" }),
+          ] },
+          { t: "list", label: "Best practice (tips)", path: "recipes.sections.{i}.dishes.{j}.eat.{lang}", add: "Add tip", idx: "k", compact: true,
+            title: (c) => plain(getP(`recipes.sections.${c.i}.dishes.${c.j}.eat.en.${c.k}`)) || "New tip", blank: () => "", fields: [
+            txt("Tip", "recipes.sections.{i}.dishes.{j}.eat.{lang}.{k}"),
+          ] },
+        ] },
+      ] },
+    ] },
+  ] },
+
   { id: "offers", label: "Offers", sections: [
     { h: "Offers page header", fields: [txt("Title", "offers.{lang}.h1"), area("Note", "offers.{lang}.tagline")] },
     { h: "This week's offer", fields: [

@@ -26,9 +26,17 @@ const fail = (status, error) => json({ error }, status);
 
 // Rendered pages for the content in use, kept in memory until the content changes
 let cache = { key: "", pages: null };
+// content saved before a new part was added to src/content.json (e.g. recipes) gets that part from the repo
+const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+function withDefaults(saved, ref = defaults) {
+  if (!isObj(saved) || !isObj(ref)) return saved;
+  const out = { ...saved };
+  for (const k of Object.keys(ref)) out[k] = k in saved ? withDefaults(saved[k], ref[k]) : structuredClone(ref[k]);
+  return out;
+}
 async function currentContent(env) {
   const saved = await env.CONTENT.get("content", { cacheTtl: 30 });
-  return { text: saved ?? null, content: saved ? JSON.parse(saved) : structuredClone(defaults) };
+  return { text: saved ?? null, content: saved ? withDefaults(JSON.parse(saved)) : structuredClone(defaults) };
 }
 async function pagesFor(env) {
   const { text, content } = await currentContent(env);
@@ -92,7 +100,7 @@ async function api(req, env, route) {
     if (!/^v-[\d\-:.TZ]+$/.test(id)) return fail(400, "Missing version.");
     const text = await env.CONTENT.get(id);
     if (!text) return fail(404, "That version was not found.");
-    return json({ content: JSON.parse(text) });
+    return json({ content: withDefaults(JSON.parse(text)) });
   }
 
   if (route === "media" && method === "POST") {

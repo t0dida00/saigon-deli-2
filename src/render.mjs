@@ -1,6 +1,6 @@
 // Renders every page of the site from the content (src/content.json).
 // Pure: no file system, so the same code runs in build.mjs (Node) and in the Cloudflare Worker.
-import { recipes, coop } from "./recipes.mjs";
+import { coop } from "./coop.mjs";
 import { policies } from "./policies.mjs";
 
 export const LANGS = ["fi", "en"];
@@ -52,7 +52,7 @@ const ICON = {
 
 /** All pages for a content object: [[file, render()], ...]. */
 export function createSite(C) {
-  const { site, ui, home, weekly, tour, menu, blog, reviews, videos, events, pagePhotos, offers, gift, gallery } = C;
+  const { site, ui, home, weekly, tour, menu, blog, reviews, videos, events, pagePhotos, offers, gift, gallery, recipes } = C;
   site.phoneHref = `tel:${site.phone.replace(/[^\d+]/g, "")}`;
   // Banner: shown while enabled and not past "until"; its id changes with the text, so a new offer shows again to people who closed the old one
   const promo = C.promo.enabled && (C.promo.fi.text || C.promo.en.text) ? { ...C.promo, id: `p${hash(C.promo.fi.text + C.promo.en.text)}` } : null;
@@ -592,10 +592,10 @@ function pageRecipes(lang) {
       ${recipes.sections.map((sec, si) => `
       <section class="rc-sec" aria-labelledby="rc-${si}">
         <h2 class="mn-sec__h" id="rc-${si}"><span>${L(sec.group)}</span></h2>
-        ${sec.steps ? `<div class="rc-cook">
+        ${L(sec.steps).some(Boolean) ? `<div class="rc-cook">
           <div>
             <h3 class="rc-h">${L(r.hCook)}</h3>
-            <ol class="rc-steps">${L(sec.steps)}</ol>
+            <ol class="rc-steps">${L(sec.steps).filter(Boolean).map((x) => `<li>${x}</li>`).join("")}</ol>
           </div>
           ${sec.video ? `<div class="rc-video" data-yt="${sec.video.yt}" data-title="${esc(sec.video.title)}">${sec.video.yt
             ? `<button type="button" class="rc-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>${L(r.play)}</span><small>${L(r.ytNote)}</small></button>`
@@ -609,9 +609,9 @@ function pageRecipes(lang) {
               <svg class="rc__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="rc__body">
-              ${d.ing ? `<h3 class="rc-h">${L(r.hIng)}</h3><p>${L(d.ing)}</p>` : ""}
-              ${d.al.length ? `<p class="rc__al"><span>${L(r.al)}</span> ${d.al.map((a) => `<span class="rc__tag">${L(a)}</span>`).join("")}</p>` : ""}
-              ${d.eat ? `<h3 class="rc-h">${L(r.hEat)}</h3><ul class="rc-eat">${L(d.eat)}</ul>` : ""}
+              ${L(d.ing) ? `<h3 class="rc-h">${L(r.hIng)}</h3><p>${L(d.ing)}</p>` : ""}
+              ${d.al.some(L) ? `<p class="rc__al"><span>${L(r.al)}</span> ${d.al.filter(L).map((a) => `<span class="rc__tag">${L(a)}</span>`).join("")}</p>` : ""}
+              ${L(d.eat).some(Boolean) ? `<h3 class="rc-h">${L(r.hEat)}</h3><ul class="rc-eat">${L(d.eat).filter(Boolean).map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}
             </div>
           </details>`; }).join("")}
         </div>

@@ -16,6 +16,7 @@ const RULES = [
   [/^menu\.sections\[\]\.items\[\]\.price$/, (v) => /^\d{1,4}(\.\d{1,2})?( \/ \d{1,4}(\.\d{1,2})?)?$/.test(v) ? null : "price like 13.90 (with a dot)"],
   [/^menu\.sections\[\]\.items\[\]\.tags\[\]$/, (v) => v === "VE" || v === "★" ? null : "not a valid tag"],
   [/^tour\[\]\.colors\[\]$/, (v) => /^#[0-9a-fA-F]{6}$/.test(v) ? null : "not a valid colour"],
+  [/^recipes\.sections\[\]\.video\.yt$/, (v) => /^$|^[A-Za-z0-9_-]{11}$/.test(v) ? null : "YouTube video id: the 11 characters after v= in the link"],
   [/^promo\.until$/, (v) => /^$|^\d{4}-\d{2}-\d{2}$/.test(v) ? null : "date as YYYY-MM-DD"],
   [/^gift\.(amounts\[\]|start|min|max)$/, (v) => Number.isInteger(v) && v > 0 && v <= 10000 ? null : "amounts are whole numbers from 1 to 10000"],
 ];
@@ -23,6 +24,16 @@ const RULES = [
 const FIXED = { weekly: 5, "home.heroPhotos": 3, "home.introPhotos": 3, "home.fi.intro": 3, "home.en.intro": 3, "site.hours": 7, "home.fi.h1Lines": 2, "home.en.h1Lines": 2, "tour[].colors": 2 };
 
 const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+// combines reference items so an empty list in one item (e.g. a dish without allergens) does not hide the shape of another's
+function mergeRef(a, b) {
+  if (isObj(a) && isObj(b)) {
+    const out = { ...a };
+    for (const k of Object.keys(b)) out[k] = k in a ? mergeRef(a[k], b[k]) : structuredClone(b[k]);
+    return out;
+  }
+  if (Array.isArray(a) && Array.isArray(b)) return a.length ? a : structuredClone(b);
+  return a === undefined || a === null ? structuredClone(b) : a;
+}
 
 function walk(value, ref, path, gpath) {
   const fixed = FIXED[gpath];
@@ -51,7 +62,7 @@ function walk(value, ref, path, gpath) {
     }
     // items are checked against the first reference item that has the richest shape
     const objs = ref.filter(isObj);
-    const itemRef = objs.length ? Object.assign({}, ...objs.map((o) => structuredClone(o))) : ref.find((r) => r !== null && !(Array.isArray(r) && r.length === 0)) ?? ref[0];
+    const itemRef = objs.length ? objs.reduce(mergeRef, {}) : ref.find((r) => r !== null && !(Array.isArray(r) && r.length === 0)) ?? ref[0];
     const out = [];
     for (let i = 0; i < value.length; i++) {
       if (itemRef === undefined) {

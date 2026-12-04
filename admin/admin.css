@@ -100,7 +100,7 @@
 
 /* lists */
 .a-list { margin-bottom: 16px; }
-.a-items { display: grid; gap: 8px; }
+.a-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .a-item { border: 1px solid var(--a-line); border-radius: 12px; background: #141414; }
 .a-item[open] { border-color: rgb(76 193 230 / .55); }
 .a-item > summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 8px 8px 16px; cursor: pointer; list-style: none; font-weight: 600; }
